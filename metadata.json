@@ -1,0 +1,6 @@
+{
+  "name": "Pronto — Promemoria e Lista della Spesa",
+  "description": "Webapp italiana per promemoria vocali, attività urgenti e liste della spesa condivise tramite codice alfanumerico senza account, ottimizzata per iPhone e Android.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
