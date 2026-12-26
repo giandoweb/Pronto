@@ -35,3 +35,12 @@ L’app sarà disponibile su `http://localhost:3000`.
 npm run build
 NODE_ENV=production npm start
 ```
+
+## Deploy su GitHub Pages
+
+1. Vai nel repository GitHub in **Settings → Pages**.
+2. In **Build and deployment → Source** seleziona **GitHub Actions**.
+3. Al prossimo push su `main`, il workflow `.github/workflows/deploy.yml` pubblica automaticamente la webapp statica con percorsi relativi corretti.
+
+Nota: su GitHub Pages l’app gira in modalità locale/offline sul dispositivo (analisi date e categorie spesa locali). Per la sincronizzazione in tempo reale con codice alfanumerico e il parser AI server-side serve un host Node.js che esegua `npm run build` e `npm start`.
+

@@ -2,66 +2,74 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
+import {fileURLToPath} from 'url';
 import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const isGitHubPages = process.env.GITHUB_PAGES === 'true';
+
 export default defineConfig(() => {
   return {
+    base: isGitHubPages ? './' : '/',
     plugins: [
       react(),
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
+        // Icons in public/ are already precached via workbox.globPatterns; keep empty to avoid duplicate entries
+        includeAssets: [],
         manifest: {
-          id: '/',
+          id: isGitHubPages ? './' : '/',
           name: 'Pronto — Promemoria e Lista della Spesa',
           short_name: 'Pronto',
-          description: 'Promemoria vocali con data automatica, attività urgenti e liste della spesa condivise tramite codice.',
+          description:
+            'Promemoria vocali con data automatica, attività urgenti e liste della spesa condivise tramite codice.',
           lang: 'it',
           theme_color: '#1D4ED8',
           background_color: '#F6F6F4',
           display: 'standalone',
-          start_url: '/',
-          scope: '/',
+          start_url: isGitHubPages ? './' : '/',
+          scope: isGitHubPages ? './' : '/',
           shortcuts: [
             {
               name: 'Lista della Spesa',
               short_name: 'Spesa',
               description: 'Apri subito la lista della spesa',
-              url: '/?vista=spesa',
-              icons: [{src: '/pwa-192x192.png', sizes: '192x192'}],
+              url: isGitHubPages ? './?vista=spesa' : '/?vista=spesa',
+              icons: [{src: isGitHubPages ? 'pwa-192x192.png' : '/pwa-192x192.png', sizes: '192x192'}],
             },
             {
               name: 'Nuova voce vocale',
               short_name: 'Detta',
               description: 'Aggiungi un promemoria a voce',
-              url: '/?azione=detta',
-              icons: [{src: '/pwa-192x192.png', sizes: '192x192'}],
+              url: isGitHubPages ? './?azione=detta' : '/?azione=detta',
+              icons: [{src: isGitHubPages ? 'pwa-192x192.png' : '/pwa-192x192.png', sizes: '192x192'}],
             },
             {
               name: 'Condividi o unisciti',
               short_name: 'Condividi',
               description: 'Inserisci un codice o condividi una lista',
-              url: '/?vista=condividi',
-              icons: [{src: '/pwa-192x192.png', sizes: '192x192'}],
+              url: isGitHubPages ? './?vista=condividi' : '/?vista=condividi',
+              icons: [{src: isGitHubPages ? 'pwa-192x192.png' : '/pwa-192x192.png', sizes: '192x192'}],
             },
           ],
           icons: [
             {
-              src: '/pwa-192x192.png',
+              src: isGitHubPages ? 'pwa-192x192.png' : '/pwa-192x192.png',
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-512x512.png',
+              src: isGitHubPages ? 'pwa-512x512.png' : '/pwa-512x512.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-maskable-512x512.png',
+              src: isGitHubPages ? 'pwa-maskable-512x512.png' : '/pwa-maskable-512x512.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',
@@ -70,7 +78,11 @@ export default defineConfig(() => {
         },
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
+          navigateFallback: 'index.html',
           navigateFallbackDenylist: [/^\/api\//],
+          cleanupOutdatedCaches: true,
+          clientsClaim: true,
+          skipWaiting: true,
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
@@ -103,8 +115,7 @@ export default defineConfig(() => {
           ],
         },
         devOptions: {
-          enabled: true,
-          type: 'module',
+          enabled: false,
         },
       }),
       {
